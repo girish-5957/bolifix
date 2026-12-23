@@ -1,5 +1,7 @@
 # BOLIFIX — original call-to-learning architecture
 
+> **Historical challenge plan.** For the current Studio implementation, validation results and outstanding field work, see [the capability checklist](docs/EVALUATION.md).
+
 **Core idea:** Recover uncertainty during a real conversation, then make future speech systems better using *separately consented, reviewed* errors. Do not pretend that the ASR model learns automatically from a single live call.
 
 ## Two learning speeds

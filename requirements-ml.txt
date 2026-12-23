@@ -1,0 +1,5 @@
+-r requirements.txt
+# Install a platform-specific PyTorch wheel first (see docs).
+torch>=2.8,<3
+transformers>=4.55,<5
+faster-whisper>=1.1,<2

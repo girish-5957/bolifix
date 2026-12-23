@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BOLIFIX · Voice reliability studio</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/studio.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <rect width="34" height="34" rx="11" fill="#193b34" />
+            <path
+              stroke="#ccf591"
+              stroke-width="3"
+              stroke-linecap="round"
+              d="M7 15v5m5-10v14m5-18v22m5-16v10m5-7v4"
+            /></svg
+          >BOLIFIX
+        </div>
+        <nav aria-label="Workspace">
+          <button data-page="live" class="active">Recovery</button
+          ><button data-page="lab">Model lab</button
+          ><button data-page="review">Review</button
+          ><button data-page="guide">Learn</button>
+        </nav>
+        <button id="connect">
+          <span class="dot"></span><span id="mode">Demo mode</span> ⌄
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <dialog id="settings">
+        <form method="dialog">
+          <h2>Workspace access</h2>
+          <p id="availability"></p>
+          <label
+            >Private role token<input
+              id="token"
+              autocomplete="off"
+              type="password"
+              placeholder="Leave empty for text demo"
+          /></label>
+          <p>
+            Kept in this tab's memory. Switching roles clears the conversation
+            and review. Only use a trusted, private instance.
+          </p>
+          <div class="actions">
+            <button value="cancel">Cancel</button
+            ><button value="apply" class="primary">Apply</button>
+          </div>
+        </form>
+      </dialog>
+      <div role="alert" id="error" hidden></div>
+      <section id="live">
+        <div class="heading">
+          <div>
+            <div class="kicker">01 / Conversation</div>
+            <h1>Voice recovery</h1>
+            <p>Spot a risky detail and ask the speaker before acting.</p>
+          </div>
+          <button id="reset">↺ &nbsp; Reset session</button>
+        </div>
+        <div class="layout">
+          <div class="panel entry">
+            <div class="row">
+              <h2>Incoming instruction</h2>
+              <select id="language" aria-label="Speech language">
+                <option value="hi">Hindi / Hinglish</option>
+                <option value="en">English</option>
+                <option value="bn">Bengali</option>
+                <option value="mr">Marathi</option>
+                <option value="ta">Tamil</option>
+                <option value="te">Telugu</option>
+                <option value="kn">Kannada</option>
+                <option value="gu">Gujarati</option>
+                <option value="pa">Punjabi</option>
+                <option value="ml">Malayalam</option>
+              </select>
+            </div>
+            <div class="kicker minor">Try a sample</div>
+            <div class="chips" id="examples">
+              <button class="selected">Quantity</button
+              ><button>Recipient</button><button>Cancellation</button
+              ><button>Routine</button>
+            </div>
+            <label
+              >Input source<select id="provider">
+                <option value="text">Transcript · no audio sent</option>
+                <option value="rehearsal">
+                  Offline audio · five vs fifteen (English)
+                </option>
+                <option value="prisma">Gnani Prisma · live stream</option>
+                <option value="whisper">Local Whisper · end of turn</option>
+                <option value="integration">External ASR · paired audio</option>
+              </select></label
+            >
+            <label id="primaryText"
+              >Primary transcript<textarea
+                rows="2"
+                lang="hi"
+                id="text"
+                maxlength="1000"
+              ></textarea>
+            </label>
+            <label
+              >Second hypothesis <small>optional</small
+              ><textarea rows="2" id="other" maxlength="1000"></textarea>
+            </label>
+            <div id="voice" hidden>
+              <div id="rehearsal" hidden>
+                <p>
+                  English rehearsal only. Say “five packets” or “not five,
+                  fifteen packets”. The small vocabulary can force a wrong
+                  match. These clips are never retained for training.
+                </p>
+                <label class="check"
+                  ><input type="checkbox" id="useSample" />Use synthetic order
+                  and reply instead of my microphone</label
+                >
+                <audio
+                  src="/order.wav"
+                  controls
+                  preload="none"
+                  aria-label="Synthetic order"
+                ></audio
+                ><audio
+                  src="/reply.wav"
+                  controls
+                  preload="none"
+                  aria-label="Synthetic reply"
+                ></audio>
+              </div>
+              <label class="check"
+                ><input type="checkbox" id="consent" />I have permission to
+                process this audio and any replies with the selected
+                provider.</label
+              >
+              <label
+                >Audio file or leave blank for microphone<input
+                  type="file"
+                  id="clip"
+                  accept="audio/*"
+              /></label>
+            </div>
+            <div class="actions">
+              <button id="run" class="primary">
+                Analyze instruction &nbsp; →</button
+              ><button id="stop" hidden>End recording</button
+              ><small id="privacy">Session only · no audio stored</small>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="panel dark">
+              <div class="row">
+                <div class="kicker">Decision trace</div>
+                <span id="badge">Waiting</span>
+              </div>
+              <svg id="wave" viewBox="0 0 480 76" aria-hidden="true"></svg>
+              <div aria-live="polite">
+                <h2 id="state">Ready to listen</h2>
+                <p id="reason">
+                  Run the sample to see why five and fifteen need a second look.
+                </p>
+                <p id="heard"></p>
+              </div>
+              <div id="turn" hidden>
+                <button id="speak">▷ Read question</button
+                ><button id="timbre" hidden>Speak with Timbre</button>
+                <label
+                  >Speaker reply<input
+                    id="reply"
+                    maxlength="250"
+                    placeholder="Type what the speaker says"
+                /></label>
+                <div class="actions">
+                  <button id="respond" class="accent">Submit reply →</button
+                  ><button id="recordReply" hidden>Record reply</button>
+                </div>
+              </div>
+              <div id="verification" hidden>
+                <p>
+                  Confirm only the displayed field. All other details still need
+                  the app’s usual checks.
+                </p>
+                <div class="actions">
+                  <button id="confirm" class="accent">
+                    I confirm this value</button
+                  ><button id="decline">Reject</button>
+                </div>
+              </div>
+              <button id="receipt" class="accent" hidden>
+                Download receipt ↓
+              </button>
+              <div id="tracefoot">No decision yet</div>
+            </div>
+            <div class="panel stats">
+              <div class="row">
+                <h3>Session monitor</h3>
+                <small>Since server start</small>
+              </div>
+              <div id="totals"></div>
+              <p id="drift"></p>
+              <small
+                >Decision time excludes speech recognition and playback.</small
+              >
+            </div>
+          </div>
+        </div>
+        <details id="retain" class="panel" hidden>
+          <summary>Separate permission for research</summary>
+          <p>
+            Stores the original audio, hypotheses and recovery outcome in the
+            private vault. Use pseudonyms only. Downloaded material and external
+            model copies need their own deletion controls.
+          </p>
+          <label
+            >Speaker pseudonym<input
+              id="speaker"
+              placeholder="spk-001" /></label
+          ><label
+            >Language variety code<input id="variety" value="unspecified"
+          /></label>
+          <label class="check"
+            ><input id="keep" type="checkbox" />Permission to retain for 7 days
+            and obtain two human reviews</label
+          >
+          <label class="check"
+            ><input id="training" type="checkbox" />Separate permission to train
+            the error detector locally</label
+          >
+          <label class="check"
+            ><input id="collab" type="checkbox" />Allow a shared research
+            detector across authorized participating apps</label
+          >
+          <label
+            >Authorized app IDs, including this app<input
+              id="participants"
+              placeholder="delivery, support"
+          /></label>
+          <label class="check"
+            ><input id="asr" type="checkbox" />Allow local independent ASR
+            fine-tuning</label
+          >
+          <label class="check"
+            ><input id="partner" type="checkbox" />Include in a count for a
+            potential provider collaboration. No data transfer.</label
+          >
+          <button id="save" class="primary">Retain evidence</button>
+          <p id="saved"></p>
+        </details>
+      </section>
+      <section id="lab" hidden>
+        <div class="heading">
+          <div>
+            <div class="kicker">02 / Evaluation</div>
+            <h1>Model lab</h1>
+            <p>
+              Compare a learned clarification policy with the original Studio
+              rules.
+            </p>
+          </div>
+          <button class="primary" id="simulate">
+            Run synthetic experiment →
+          </button>
+        </div>
+        <div class="panel">
+          <h2 id="labTitle">How often should we interrupt?</h2>
+          <p id="labInfo">
+            Train a logistic classifier on scripted examples with
+            speaker-disjoint splits. Synthetic experiments can never go live.
+          </p>
+          <div id="metrics"></div>
+          <div id="slices"></div>
+        </div>
+        <div class="panel">
+          <h2>Deployment controls</h2>
+          <p>
+            App operators can train on approved evidence, inspect release gates
+            and switch versions. The rules remain available for rollback.
+          </p>
+          <div class="actions">
+            <button id="train">Train on approved clips</button
+            ><button id="versions">List versions</button
+            ><button id="rollback">Roll back to rules</button>
+          </div>
+          <div id="registry"></div>
+        </div>
+      </section>
+      <section id="review" hidden>
+        <div class="heading">
+          <div>
+            <div class="kicker">03 / Private evidence</div>
+            <h1>Listening room</h1>
+            <p>
+              Lock an independent verbatim transcript before comparing it with
+              the original hypothesis.
+            </p>
+          </div>
+          <button id="load" class="primary">Load my queue →</button>
+        </div>
+        <div id="queue" class="panel">
+          Connect a private reviewer or operator token to access your app’s
+          recordings.
+        </div>
+      </section>
+      <section id="guide" hidden>
+        <div class="heading">
+          <div>
+            <div class="kicker">04 / Engineering guide</div>
+            <h1>Inside BOLIFIX</h1>
+            <p>
+              Explore the concepts behind each decision. Every card points to
+              its source file.
+            </p>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="topics" class="chips"></div>
+          <p id="retrieval"></p>
+          <div id="articles"></div>
+        </div>
+      </section>
+      <footer>
+        BOLIFIX &nbsp; / &nbsp; Local research studio
+        <span>Human verification required for recovery</span>
+      </footer>
+    </main>
+  </body>
+</html>

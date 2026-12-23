@@ -41,3 +41,10 @@ model-cache/
 *.cer
 *.p12
 *.pfx
+
+# Synthetic eSpeak NG rehearsal clips only
+!studio/web/order.wav
+!studio/web/reply.wav
+*.token
+.bolifix-private/
+.ruff_cache/
