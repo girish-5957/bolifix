@@ -1,5 +1,7 @@
 # BOLIFIX
 
+[![BOLIFIX checks](https://github.com/girish-5957/bolifix/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/girish-5957/bolifix/actions/workflows/test.yml)
+
 **Voice error detection, recovery and consent-based learning for Indian-language applications**
 
 > “Paanch nahi, pandrah packet chahiye.”
